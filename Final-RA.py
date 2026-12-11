@@ -6,83 +6,54 @@ def menu():
     print("4. Save Expenses")
     print("5. Exit")
 
-    return input("Enter selection: ")
+    choice = input("Enter selection: ")
+    return choice
 
 
 def add_expense(expenses):
-    description = input("Enter description: ")
-    category = input("Enter category: ")
+    name = input("Enter expense name: ")
+    amount = float(input("Enter amount: "))
 
-    try:
-        amount = float(input("Enter amount: "))
-
-        if amount > 0:
-            expenses.append([description, category, amount])
-            print("Expense added.")
-        else:
-            print("Amount must be greater than zero.")
-
-    except ValueError:
-        print("Invalid amount.")
+    expenses.append([name, amount])
+    print("Expense added.")
 
 
 def delete_expense(expenses):
-    if len(expenses) == 0:
-        print("No expenses to delete.")
+    view_expenses(expenses)
+
+    number = int(input("Enter expense number: "))
+
+    if number >= 1 and number <= len(expenses):
+        expenses.pop(number - 1)
+        print("Expense deleted.")
     else:
-        view_expenses(expenses)
-
-        try:
-            number = int(input("Enter expense number: "))
-
-            if 1 <= number <= len(expenses):
-                expenses.pop(number - 1)
-                print("Expense deleted.")
-            else:
-                print("Invalid expense number.")
-
-        except ValueError:
-            print("Invalid input.")
+        print("Invalid number.")
 
 
 def view_expenses(expenses):
     total = 0
+    number = 1
 
-    print("\nExpense Report")
-    print(f"{'No.':<5}{'Description':<20}{'Category':<20}{'Amount':>10}")
-    print("-" * 55)
+    for expense in expenses:
+        print(number, expense[0], "$", expense[1])
+        total = total + expense[1]
+        number = number + 1
 
-    for i in range(len(expenses)):
-        description = expenses[i][0]
-        category = expenses[i][1]
-        amount = expenses[i][2]
-
-        print(f"{i + 1:<5}{description:<20}{category:<20}${amount:>9.2f}")
-
-        total = total + amount
-
-    print("-" * 55)
-    print(f"Total Expenses: ${total:.2f}")
+    print("Total Expenses: $", round(total, 2))
 
 
 def save_expenses(expenses):
+    file = open("expenses.txt", "w")
     total = 0
 
-    with open("expenses.txt", "w") as file:
-        file.write("Personal Expense Report\n\n")
+    for expense in expenses:
+        file.write(expense[0] + " $" + str(expense[1]) + "\n")
+        total = total + expense[1]
 
-        for expense in expenses:
-            description = expense[0]
-            category = expense[1]
-            amount = expense[2]
+    file.write("Total Expenses: $" + str(round(total, 2)))
+    file.close()
 
-            file.write(f"{description}, {category}, ${amount:.2f}\n")
-
-            total = total + amount
-
-        file.write(f"\nTotal Expenses: ${total:.2f}")
-
-    print("Expenses saved to expenses.txt.")
+    print("Expenses saved.")
 
 
 def main():
@@ -105,7 +76,7 @@ def main():
             save_expenses(expenses)
 
         elif choice == "5":
-            print("Exiting Expense Tracker.")
+            print("Goodbye.")
 
         else:
             print("Invalid selection.")
