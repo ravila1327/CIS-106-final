@@ -1,0 +1,3 @@
+gas 45.0
+wifi 60.0
+Total expenses: 105.0
